@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package main;
+
+option go_package = ".;main";
+
+// User service definition
+service UserService {
+    rpc GetUser (UserRequest) returns (User);
+    rpc CreateUser (User) returns (User);
+    rpc StreamUsers (UserRequest) returns (stream User);
+    rpc StreamCreateUser (stream User) returns (stream User);
+}
+
+message UserRequest {
+    string id = 1;
+}
+
+message User {
+    string id = 1;
+    string name = 2;
+    string email = 3;
+    int32 age = 4;
+}

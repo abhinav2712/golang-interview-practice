@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-app
+  labels:
+    app: go-app
+spec:
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+  selector:
+    app: go-app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-app
+  labels:
+    app: go-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: go-app
+  template:
+    metadata:
+      labels:
+        app: go-app
+    spec:
+      containers:
+      - name: go-app
+        image: go-app:latest
+        ports:
+        - containerPort: 8080
+          name: http
+        # Liveness probe - is the container running?
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        
+        # Readiness probe - is the container ready to receive traffic?
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        
+        # Graceful shutdown
+        # Kubernetes sends SIGTERM, app has 30s to finish
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+      
+      # PreStop hook for graceful shutdown before SIGTERM
+      # lifecycle:
+      #   preStop:
+      #     exec:
+      #       command: ["/bin/sh", "-c", "sleep 5"]
